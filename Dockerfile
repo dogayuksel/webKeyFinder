@@ -9,7 +9,7 @@ RUN make release
 
 
 # Build web
-FROM node:lts-alpine AS web-builder
+FROM node:24-alpine AS web-builder
 
 WORKDIR /usr/app
 COPY packages ./packages
@@ -21,7 +21,7 @@ RUN pnpm install --frozen-lockfile
 RUN pnpm --filter key-finder-web build
 
 
-FROM node:lts-alpine AS runner
+FROM node:24-alpine AS runner
 
 RUN addgroup -g 1001 -S runners
 RUN adduser -S runner -u 1001
