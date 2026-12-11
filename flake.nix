@@ -2,7 +2,7 @@
   description = "webkeyfinder development shell";
 
   inputs = {
-    nixpkgs.url = "github:nixos/nixpkgs/nixos-unstable";
+    nixpkgs.url = "https://channels.nixos.org/nixos-26.11/nixexprs.tar.zst";
     flake-utils.url = "github:numtide/flake-utils";
   };
 
@@ -40,7 +40,7 @@
           buildPhase = ''
             mkdir -p .emscriptencache
             export EM_CACHE=$(pwd)/.emscriptencache
-            emcc -O3 -flto -v \
+            em++ -O3 -flto -v \
               -I ${emscripten-libkeyfinder}/include/keyfinder \
               -lembind ./src/keyFinderProgressiveWorker.cpp \
               ${emscripten-fftw}/lib/libfftw3.a \
@@ -67,12 +67,28 @@
         , fetchPnpmDeps
         , pnpmConfigHook
         , key-finder-wasm
+        , fetchzip
         , curl
         , xorg
         , liberation_ttf
         , ungoogled-chromium
         , cypress
-        }: (stdenvNoCC.mkDerivation (finalAttrs: {
+        }:
+        let
+          # Chrome 158 rejects Storage.clearDataForOrigin('*'); fixed in cypress 16.3.0
+          cypress-pinned = cypress.overrideAttrs (old: rec {
+            version = "16.5.1";
+            src = fetchzip {
+              url = "https://cdn.cypress.io/desktop/${version}/linux-x64/cypress.zip";
+              hash = "sha256-pwISXOTKUJtzzk0Zs3fsdE4+LODUU9Uci8joBud89qA=";
+              inherit (old.src) stripRoot;
+            };
+            meta = old.meta // {
+              knownVulnerabilities = [ ];
+            };
+          });
+
+        in (stdenvNoCC.mkDerivation (finalAttrs: {
           pname = "key-finder-web";
           version = "0.0.1";
 
@@ -90,8 +106,8 @@
           pnpmWorkspaces = [ "key-finder-web" ];
           pnpmDeps = fetchPnpmDeps {
             inherit (finalAttrs) pname version src pnpmWorkspaces;
-            hash = "sha256-J1oGVsNuRZzmLPegnunSCsZb2SazhCAXqkHreUkzD4U=";
-            fetcherVersion = 3;
+            hash = "sha256-l9W9vt3svLzMBK0FzHmtmIeEKrd5nbjrvVR6HY6bE9E=";
+            fetcherVersion = 5;
           };
 
           nativeBuildInputs = [
@@ -117,10 +133,11 @@
             xorg.xvfb
             liberation_ttf
             ungoogled-chromium
-            cypress
+            cypress-pinned
           ];
+
           checkPhase = ''
-            export CYPRESS_RUN_BINARY="${cypress}/bin/Cypress"
+            export CYPRESS_RUN_BINARY="${cypress-pinned}/bin/Cypress"
             pnpm serve > /dev/null 2>&1 & serverPID=$!
 
             until $(curl --output /dev/null --silent --head --fail http://localhost:3000); do
@@ -213,11 +230,10 @@
               pkgs.cmake
               pkgs.emscripten
 
-              pkgs.nodePackages.nodejs
-              pkgs.corepack
-              pkgs.nodePackages_latest.typescript
-              pkgs.nodePackages_latest.typescript-language-server
-              pkgs.nodePackages_latest.vscode-langservers-extracted
+              pkgs.nodejs
+              pkgs.pnpm
+              pkgs.typescript-language-server
+              pkgs.vscode-langservers-extracted
             ];
 
             shellHook = ''
