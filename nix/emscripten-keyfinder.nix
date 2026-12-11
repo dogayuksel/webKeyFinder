@@ -6,6 +6,24 @@
 , catch2_3
 , lib
 }:
+let
+  # on 3.15.1 catch_discover_tests reads the test listing
+  # from stdout, 3.16.0+ writes it to a host temp file
+  # https://github.com/catchorg/Catch2/issues/3241
+  # proposed solutions:
+  # https://github.com/catchorg/Catch2/pull/3242
+  # https://github.com/catchorg/Catch2/pull/3246
+  catch2_3_15 = catch2_3.overrideAttrs (old: rec {
+    version = "3.15.1";
+    src = fetchFromGitHub {
+      owner = "catchorg";
+      repo = "Catch2";
+      rev = "v${version}";
+      hash = "sha256-JSMAlIDanPLzxhvFXeF3T5NQkj8Gye+bT92OjZS+XOs=";
+    };
+  });
+
+in
 (stdenv.mkDerivation (finalAttrs: {
   pname = "emscripten-libkeyfinder";
   version = "2.2.8";
@@ -22,7 +40,7 @@
     emscripten
     cmake
     emscripten-fftw
-    catch2_3
+    catch2_3_15
   ];
 
   patchPhase = ''
@@ -35,7 +53,7 @@
   cmakeFlags = lib.mapAttrsToList lib.cmakeFeature {
     "FFTW3_LIBRARY" = "${emscripten-fftw}/lib/libfftw3.a";
     "FFTW3_INCLUDE_DIR" = "${emscripten-fftw}/include";
-    "FETCHCONTENT_SOURCE_DIR_CATCH2" = "${catch2_3.src}";
+    "FETCHCONTENT_SOURCE_DIR_CATCH2" = "${catch2_3_15.src}";
     "CMAKE_FIND_USE_SYSTEM_PACKAGE_REGISTRY" = "OFF";
     "CMAKE_FIND_USE_PACKAGE_REGISTRY" = "OFF";
     "CMAKE_FIND_FRAMEWORK" = "LAST";
