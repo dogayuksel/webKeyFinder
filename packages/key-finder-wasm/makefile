@@ -8,7 +8,7 @@ release: BUILD_CONFIG = -O3 -flto
 release: build
 .PHONY: release
 
-FFTW_URL = "http://www.fftw.org/fftw-3.3.10.tar.gz"
+FFTW_URL = "http://www.fftw.org/fftw-3.3.11.tar.gz"
 
 # source code for fftw
 deps/fftw/configure:
@@ -69,7 +69,7 @@ $(EMCC_GENERATED_JS): \
 			deps/libKeyFinder/build/libkeyfinder.a deps/fftw/.libs/libfftw3.a
 	@echo "building web worker module"
 	rm -rf dist; mkdir dist
-	emcc ${BUILD_CONFIG} \
+	em++ ${BUILD_CONFIG} \
 			--bind src/keyFinderProgressiveWorker.cpp \
 			deps/libKeyFinder/build/libkeyfinder.a deps/fftw/.libs/libfftw3.a \
 			--extern-post-js "src/keyFinderProgressiveWorker.post.js" \
