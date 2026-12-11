@@ -106,7 +106,7 @@
           pnpmWorkspaces = [ "key-finder-web" ];
           pnpmDeps = fetchPnpmDeps {
             inherit (finalAttrs) pname version src pnpmWorkspaces;
-            hash = "sha256-l9W9vt3svLzMBK0FzHmtmIeEKrd5nbjrvVR6HY6bE9E=";
+            hash = "sha256-jyOhAnGCw1bzem+R7XhBeSh4nRy44e6T+AC0OVobrNs=";
             fetcherVersion = 5;
           };
 
