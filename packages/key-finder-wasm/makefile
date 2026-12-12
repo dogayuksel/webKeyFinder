@@ -49,7 +49,8 @@ deps/libKeyFinder/build/libkeyfinder.a: deps/libKeyFinder/CMakeLists.txt deps/ff
 				-D FFTW3_INCLUDE_DIR="../../fftw/api" \
 				-D CMAKE_CXX_FLAGS_RELEASE="-O3 -flto" \
 				-D CMAKE_BUILD_TYPE="RELEASE" \
-				-D BUILD_TESTING="false"; \
+				-D BUILD_TESTING="false" \
+	      -D BUILD_SHARED_LIBS="OFF"; \
 			emmake make;
 
 
