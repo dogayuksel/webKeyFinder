@@ -26,19 +26,18 @@ jobs:
           echo "image_path=${IMAGE_NAME}:${IMAGE_TAG}" >> $GITHUB_ENV
       # Setup Docker
       - name: set up docker buildx
-        uses: docker/setup-buildx-action@v3
+        uses: docker/setup-buildx-action@v4
         with:
           install: true
       - name: login container registry
         run: docker login -u publisher -p ${{ secrets.GITHUB_TOKEN }} ghcr.io
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - name: pull docker image
         run: |
           docker pull ${{ env.image_name }}:latest
           docker pull ${{ env.image_path }} || true
       - name: build docker image
         run: >
-          DOCKER_BUILDKIT=1
           docker build 
           --load
           --cache-from ${{ env.image_name }}:latest,${{ env.image_path }}
@@ -49,9 +48,9 @@ jobs:
       - name: run image
         run: docker run -d -p 3000:3000 ${{ env.image_path }}
       - name: install pnpm
-        uses: pnpm/action-setup@v4
+        uses: pnpm/setup@v3
       - name: run cypress
-        uses: cypress-io/github-action@v6
+        uses: cypress-io/github-action@v7
         with:
           # browser: chrome // overridden by 'command'
           install-command: pnpm install --frozen-lockfile
