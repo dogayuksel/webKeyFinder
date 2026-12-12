@@ -48,9 +48,9 @@ jobs:
       - name: run image
         run: docker run -d -p 3000:3000 ${{ env.image_path }}
       - name: install pnpm
-        uses: pnpm/action-setup@v4
+        uses: pnpm/setup@v3
       - name: run cypress
-        uses: cypress-io/github-action@v6
+        uses: cypress-io/github-action@v7
         with:
           # browser: chrome // overridden by 'command'
           install-command: pnpm install --frozen-lockfile
