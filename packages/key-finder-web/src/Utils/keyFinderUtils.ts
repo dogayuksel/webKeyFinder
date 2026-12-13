@@ -31,7 +31,7 @@ export function zipChannelsAtOffset(
   const segment = new Float32Array(sampleRate * numberOfChannels);
   for (let i = 0; i < sampleRate; i += 1) {
     for (let j = 0; j < numberOfChannels; j += 1) {
-      segment[i + j] = channelData[j][offset + i];
+      segment[i * numberOfChannels + j] = channelData[j][offset + i];
     }
   }
   return segment;
