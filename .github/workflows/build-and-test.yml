@@ -27,8 +27,6 @@ jobs:
       # Setup Docker
       - name: set up docker buildx
         uses: docker/setup-buildx-action@v4
-        with:
-          install: true
       - name: login container registry
         run: docker login -u publisher -p ${{ secrets.GITHUB_TOKEN }} ghcr.io
       - uses: actions/checkout@v7
